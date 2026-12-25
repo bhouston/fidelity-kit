@@ -112,6 +112,7 @@ export function attachWebGL(gl: WebGL2RenderingContext, ringSize = 4) {
     begin(frame: number) {
       if (!extension || active || pending.length >= ringSize) return false;
       const query = gl.createQuery();
+      // oxlint-disable-next-line typescript/no-unnecessary-condition -- createQuery returns null on a lost context.
       if (!query) return false;
       active = { query, frame };
       gl.beginQuery(extension.TIME_ELAPSED_EXT, query);

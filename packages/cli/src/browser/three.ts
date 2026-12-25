@@ -22,7 +22,7 @@ export function attachThree(
     const timing = attachWebGPU(device, 8, 64);
     // oxlint-disable-next-line typescript/unbound-method -- Intentional WebGPU monkey-patch; re-bound via apply/call.
     const createEncoder = device.createCommandEncoder;
-    // oxlint-disable-next-line typescript/unbound-method -- Intentional WebGPU monkey-patch; re-bound via apply/call.
+    // oxlint-disable-next-line typescript/unbound-method, typescript/no-unnecessary-condition -- Monkey-patch re-bound via call; a caller's device may lack a queue.
     const submit = device.queue?.submit;
     let frame = -1;
     let disposed = false;
@@ -89,6 +89,7 @@ export function attachThree(
       dispose() {
         disposed = true;
         if (device.createCommandEncoder === hookedCreate) device.createCommandEncoder = createEncoder;
+        // oxlint-disable-next-line typescript/no-unnecessary-condition -- renderers come from callers; a device may lack a queue.
         if (device.queue?.submit === hookedSubmit) device.queue.submit = submit;
         timing.dispose();
       },

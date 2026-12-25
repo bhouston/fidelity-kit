@@ -74,6 +74,8 @@ export async function mountRenderHost(createSession: SessionFactory): Promise<vo
   let animation = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
   let stopped = false;
+  // A call, so control flow analysis does not assume the value is unchanged across awaits.
+  const isStopped = () => stopped;
   const stop = () => {
     stopped = true;
     cancelAnimationFrame(animation);
@@ -88,7 +90,7 @@ export async function mountRenderHost(createSession: SessionFactory): Promise<vo
       : (JSON.parse(query.get('fidelityKitParams') ?? '{}') as Record<string, unknown>);
     if (responsive) Object.assign(params, size);
     session = await createSession(params, automated ? reporter : telemetry.reporter, document.body, mode === 'live');
-    if (stopped) {
+    if (isStopped()) {
       session.dispose();
       return;
     }
@@ -106,7 +108,7 @@ export async function mountRenderHost(createSession: SessionFactory): Promise<vo
       const context = readback.getContext('2d');
       if (!context) throw new Error('Dynamic readback context unavailable');
       for (let frame = 0; frame < frames; frame++) {
-        if (stopped) throw new Error('Capture cancelled');
+        if (isStopped()) throw new Error('Capture cancelled');
         session.draw(1 / fps);
         // Copy in the same task as the draw, before the canvas is presented; this works for WebGL and WebGPU canvases
         // without preserved drawing buffers.
@@ -137,7 +139,7 @@ export async function mountRenderHost(createSession: SessionFactory): Promise<vo
         let completed = samples && session.accumulated ? await session.accumulated() : 0;
         if (!Number.isFinite(completed) || completed < 0) throw new Error('Invalid accumulated sample count');
         for (let i = 1; i < 1000000 && (samples && session.accumulated ? completed < samples : i < frames); i++) {
-          if (stopped) throw new Error('Capture cancelled');
+          if (isStopped()) throw new Error('Capture cancelled');
           session.draw();
           await session.complete();
           if (samples && session.accumulated) {
@@ -179,13 +181,13 @@ export async function mountRenderHost(createSession: SessionFactory): Promise<vo
         start: () => reporter.startThroughput(),
         batch: (count) => reporter.completedBatch(count),
         end: (count) => reporter.endThroughput(count),
-        stopped: () => stopped,
+        stopped: isStopped,
       });
       return;
     }
     let previous = performance.now();
     const tick = async (time: number) => {
-      if (stopped || (automated && !reporter.running)) return;
+      if (isStopped()) return;
       try {
         if (responsive && session!.resize) {
           const next = viewportSize();
@@ -198,23 +200,15 @@ export async function mountRenderHost(createSession: SessionFactory): Promise<vo
         previous = time;
         // Keep one live frame in flight so a slow adapter cannot accumulate queued GPU work.
         await session!.complete();
-        if (!stopped) animation = requestAnimationFrame(tick);
+        if (!isStopped()) animation = requestAnimationFrame((at) => void tick(at));
       } catch (error) {
-        if (stopped) return;
-        if (automated) reporter.fail(error);
+        if (isStopped()) return;
         send('error', String(error));
         stop();
       }
     };
-    if (!automated) timer = setInterval(() => telemetry.sample(), 1000);
-    animation = requestAnimationFrame(tick);
-    if (automated)
-      reporter.onCapture(async () => {
-        await session!.complete();
-        session!.draw();
-        await session!.complete();
-        return session!.canvas;
-      });
+    timer = setInterval(() => telemetry.sample(), 1000);
+    animation = requestAnimationFrame((at) => void tick(at));
     send('ready', {});
   } catch (error) {
     if (automated) reporter.fail(error);

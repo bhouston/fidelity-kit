@@ -23,8 +23,5 @@ export async function createCubeServer() {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const server = await createCubeServer();
   console.log(`Cube render server: ${server.url}?fidelityKitMode=live`);
-  process.on('SIGINT', async () => {
-    await server.close();
-    process.exit(0);
-  });
+  process.on('SIGINT', () => void server.close().then(() => process.exit(0)));
 }

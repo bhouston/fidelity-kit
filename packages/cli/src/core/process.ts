@@ -301,11 +301,9 @@ export class SuiteProcessor {
 
   /** Runs queued comparisons, rewrites the index when needed, and resolves with the accumulated result. */
   flush(): Promise<ProcessResult> {
-    if (!this.flushing)
-      this.flushing = this.drain().finally(() => {
-        this.flushing = undefined;
-      });
-    return this.flushing;
+    return (this.flushing ??= this.drain().finally(() => {
+      this.flushing = undefined;
+    }));
   }
 
   private async reconcile(rel: string, node: SceneNode | null, process = true) {

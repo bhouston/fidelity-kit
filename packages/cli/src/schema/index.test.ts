@@ -5,6 +5,10 @@ import {
   validateRunResult,
   validateMessageToReporter,
   validateMessageToHarness,
+  validateSuite,
+  type NamedEntity,
+  type NamedEntityType,
+  type SuiteEntry,
 } from './index.js';
 describe('schema boundaries', () => {
   it('accepts raw minimal results and rejects derived metrics', () => {
@@ -112,7 +116,6 @@ describe('schema boundaries', () => {
   });
 });
 
-import { validateSuite, type NamedEntity, type NamedEntityType, type SuiteEntry } from './index.js';
 describe('named renderer and scene references', () => {
   const renderer: NamedEntityType = { id: 'three-base', name: 'Three Base renderer' };
   const scene: NamedEntity = { id: 'cornell-metallic', name: 'Cornell metallic sphere' };

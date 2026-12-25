@@ -100,6 +100,7 @@ export async function getSuite() {
     dynamic,
     sections: resolveSections(
       site?.registry ??
+        // oxlint-disable-next-line typescript/no-unnecessary-condition -- index.json is fetched data and may lack config.
         (index.config?.staticFidelity === undefined ? null : { staticFidelity: index.config.staticFidelity }),
       Boolean(dynamic),
       performance,
@@ -113,6 +114,7 @@ async function getDynamic(): Promise<DynamicIndex | null> {
     const response = await fetch('data/dynamic.json');
     if (!response.ok || response.headers.get('content-type')?.includes('html')) return null;
     const dynamic = (await response.json()) as DynamicIndex;
+    // oxlint-disable-next-line typescript/no-unnecessary-condition -- fetched JSON is not validated.
     return dynamic?.schemaVersion === 1 && dynamic.results ? dynamic : null;
   } catch {
     return null;
