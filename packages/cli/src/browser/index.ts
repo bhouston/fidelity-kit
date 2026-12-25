@@ -5,9 +5,9 @@ import type {
   MessageToReporter,
   PhaseMark,
   PhaseName,
+  ReferenceConfig,
 } from '../schema/index.js';
 import { createConvergenceSampler } from './convergence.js';
-import type { ReferenceConfig } from '../schema/index.js';
 import { observeDownloads } from './downloads.js';
 import { attachWebGPU, attachWebGL } from './gpu.js';
 import { attachThree } from './three.js';

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { logoUrl } from 'fidelity-kit/paths';
+// oxlint-disable-next-line typescript/no-deprecated -- lucide has no replacement for its brand icons.
 import { Github } from 'lucide-react';
 import {
   Breadcrumb,
@@ -68,6 +69,7 @@ export default function Header({
             rel="noopener noreferrer"
             target="_blank"
           >
+            {/* oxlint-disable-next-line typescript/no-deprecated -- lucide has no replacement for its brand icons. */}
             <Github className="size-4" />
           </a>
           {logo ? <img alt={`${title} logo`} className="ml-2 h-8 max-w-32 object-contain" src={logoUrl(logo)} /> : null}

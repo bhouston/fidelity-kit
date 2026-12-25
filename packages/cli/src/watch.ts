@@ -19,6 +19,8 @@ export async function watchResults(
   let closed = false;
   let initializing = true;
   let pending = false;
+  // A call, so control flow analysis does not assume the watcher has not set it.
+  const isPending = () => pending;
   let configWarning = false;
   const rel = (path: string) => relative(base, path).split(sep).join('/');
   const relevant = (path: string) => path === 'fidelity.json' || processor.sceneForInput(path) !== null;
@@ -70,7 +72,7 @@ export async function watchResults(
     // Observe before scanning so changes during initial processing cannot fall through a startup gap.
     onResult(await processor.initialize(opts.process ?? true));
     initializing = false;
-    if (pending && !timer) timer = setTimeout(flush, 250);
+    if (isPending() && !timer) timer = setTimeout(flush, 250);
   } catch (error) {
     closed = true;
     if (timer) clearTimeout(timer);

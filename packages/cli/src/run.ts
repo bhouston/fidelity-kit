@@ -32,7 +32,7 @@ export async function run(argv: RunArgs, dev: boolean) {
   const performanceWatcher =
     dev && argv.watch && argv.performanceRoot ? await watchPerformance(root, argv.performanceRoot) : undefined;
   const watching = dev && argv.watch;
-  const progress = createProgress(dev ? 'dev' : 'serve', argv.quiet || !dev);
+  const progress = createProgress(dev ? 'dev' : 'serve', argv.quiet === true || !dev);
   if (argv.process && !watching) {
     const r = await processSuite(root, { concurrency: argv.concurrency, onProgress: progress.update }).finally(
       progress.finish,

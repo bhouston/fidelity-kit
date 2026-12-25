@@ -1,4 +1,4 @@
-import { createServer, type Server } from 'node:http';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { existsSync } from 'node:fs';
@@ -142,7 +142,7 @@ export async function serve(
 }
 
 function listen(handler: (req: Request) => Promise<Response>, port: number, host: string): Promise<Server> {
-  const server = createServer(async (nreq, nres) => {
+  const respond = async (nreq: IncomingMessage, nres: ServerResponse) => {
     const headers = new Headers();
     for (const [k, v] of Object.entries(nreq.headers)) if (typeof v === 'string') headers.set(k, v);
     const res =
@@ -155,7 +155,8 @@ function listen(handler: (req: Request) => Promise<Response>, port: number, host
     if (nreq.method === 'HEAD' || !res.body) return void nres.end();
     // Stream with backpressure; a client that navigates away just aborts its transfer.
     await pipeline(Readable.fromWeb(res.body as never), nres).catch(() => {});
-  });
+  };
+  const server = createServer((nreq, nres) => void respond(nreq, nres));
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, 1024, () => {

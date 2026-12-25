@@ -3,8 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { humanizeBytes } from 'humanize-units';
 import { Bandwidth } from './Bandwidth.js';
-import { useNavigate } from '@tanstack/react-router';
-import { getRouteApi } from '@tanstack/react-router';
+import { useNavigate, getRouteApi } from '@tanstack/react-router';
 import { frameTimeColor, responsivenessColor } from 'fidelity-kit/schema/colorScales';
 import type { NamedEntity, ProcessedResult } from 'fidelity-kit/schema';
 import {
@@ -649,7 +648,7 @@ function Card({
           )}
         </div>
       </div>
-      {(r.error || r.status !== 'ok') && <p className="error">{r.error?.message ?? r.status}</p>}
+      {(r.error ?? r.status !== 'ok') && <p className="error">{r.error?.message ?? r.status}</p>}
       <div className="phase-legend">
         {Object.entries(r.statistics.phaseDurations).map(([name, seconds]) => (
           <span key={name}>
@@ -726,6 +725,8 @@ export function PerformancePage() {
   };
   useEffect(() => {
     let active = true;
+    // A call, so control flow analysis does not assume the value is unchanged across awaits.
+    const isActive = () => active;
     let snapshotRequest = 0;
     let seenSnapshotEvent = false;
     const pairRequests = new Map<string, number>();
@@ -754,7 +755,11 @@ export function PerformancePage() {
       try {
         const response = await fetch('data/performance/index.json', { cache: 'no-store' });
         if (!response.ok) throw new Error(`Unable to load results (${response.status})`);
-        const index = (await response.json()) as { schemaVersion: 2; results: ResultReference[]; liveReload?: boolean };
+        const index = (await response.json()) as {
+          schemaVersion: 2;
+          results?: ResultReference[];
+          liveReload?: boolean;
+        };
         const loaded = await Promise.all(
           (index.results ?? []).map(async (item) => {
             const metrics = await fetch('data/performance/' + item.metrics, { cache: 'no-store' });
@@ -820,7 +825,7 @@ export function PerformancePage() {
       pairRequests.set(metrics, request);
       try {
         const response = await fetch(metrics, { cache: 'no-store' });
-        if (!active || pairRequests.get(metrics) !== request) return;
+        if (!isActive() || pairRequests.get(metrics) !== request) return;
         if (response.status === 404) {
           pairApplied.set(metrics, request);
           setItems((previous) => previous.filter((item) => item.metrics !== metrics));
@@ -829,7 +834,7 @@ export function PerformancePage() {
         }
         if (!response.ok) throw new Error(`Unable to load metrics (${response.status})`);
         const result = (await response.json()) as ProcessedResult;
-        if (!active || pairRequests.get(metrics) !== request) return;
+        if (!isActive() || pairRequests.get(metrics) !== request) return;
         const item: RecordItem = {
           machine: { id: machineId, name: machineId },
           renderer: result.entry.renderer,

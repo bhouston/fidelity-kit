@@ -84,10 +84,10 @@ export interface HashSuiteResult {
  * @param opts - Concurrency, progress reporting and a hash function override.
  */
 export async function hashSuite(root: string, opts: HashSuiteOptions = {}): Promise<HashSuiteResult> {
-  root = resolve(root);
+  const suiteRoot = resolve(root);
   const { concurrency = availableParallelism(), hash = hashFile } = opts;
   const limit = pLimit(Math.max(1, Math.floor(concurrency)));
-  const previous = await readHashFile(root);
+  const previous = await readHashFile(suiteRoot);
   const rels: string[] = [];
   const pending = [''];
   let scanned = 0;
@@ -96,7 +96,7 @@ export async function hashSuite(root: string, opts: HashSuiteOptions = {}): Prom
   scanProgress();
   while (pending.length) {
     const dir = pending.pop()!;
-    for (const entry of await readdir(join(root, dir), { withFileTypes: true })) {
+    for (const entry of await readdir(join(suiteRoot, dir), { withFileTypes: true })) {
       const rel = dir ? `${dir}/${entry.name}` : entry.name;
       if (entry.name.startsWith('.')) continue;
       if (entry.isDirectory()) pending.push(rel);
@@ -114,13 +114,13 @@ export async function hashSuite(root: string, opts: HashSuiteOptions = {}): Prom
     rels.map((rel) =>
       limit(async (): Promise<[string, HashEntry]> => {
         try {
-          const s = await stat(join(root, rel));
+          const s = await stat(join(suiteRoot, rel));
           const old = previous[rel];
           if (old && old.size === s.size && old.mtimeMs === s.mtimeMs) {
             reused++;
             return [rel, old];
           }
-          return [rel, { hash: await hash(join(root, rel)), size: s.size, mtimeMs: s.mtimeMs }];
+          return [rel, { hash: await hash(join(suiteRoot, rel)), size: s.size, mtimeMs: s.mtimeMs }];
         } finally {
           completed++;
           hashProgress();
@@ -128,7 +128,7 @@ export async function hashSuite(root: string, opts: HashSuiteOptions = {}): Prom
       }),
     ),
   );
-  const out = join(root, HASHES_FILE);
+  const out = join(suiteRoot, HASHES_FILE);
   opts.onProgress?.({ phase: 'Writing hashes', completed: 0, total: 1, unit: 'files' });
   const tmp = `${out}.${process.pid}.tmp`;
   await writeFile(tmp, `${JSON.stringify({ version: 1, files: Object.fromEntries(entries) }, null, 2)}\n`);

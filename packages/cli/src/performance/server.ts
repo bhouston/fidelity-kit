@@ -1,5 +1,5 @@
 import { performanceSiteIndex } from './site-index.js';
-import { createServer, type ServerResponse } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile, stat, mkdir, readdir } from 'node:fs/promises';
 import { watch, lstatSync, readFileSync, type FSWatcher } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -40,11 +40,13 @@ export async function startServer(options: {
   const recordWrite = (file: string, contents: string) => ownWrites.set(file, contents);
   let processing = Promise.resolve();
   let closing = false;
+  // A call, so control flow analysis does not assume the value is unchanged across awaits.
+  const isClosing = () => closing;
   const flush = () => {
     const paths = [...changedPaths];
     changedPaths.clear();
     processing = processing.then(async () => {
-      if (closing) return;
+      if (isClosing()) return;
       if (paths.includes('README.md')) publish({ type: 'readmeChanged' });
       // Machine folders, renderer folders and machine.json renames can affect many results at once.
       const broad =
@@ -66,7 +68,7 @@ export async function startServer(options: {
       if (broad) {
         try {
           await processResults(options.out, recordWrite);
-          if (!closing) publish({ type: 'indexChanged' });
+          if (!isClosing()) publish({ type: 'indexChanged' });
         } catch (error) {
           console.error('Unable to process changed results:', (error as Error).message);
         }
@@ -92,9 +94,9 @@ export async function startServer(options: {
               await new Promise((done) => setTimeout(done, 500));
             }
           }
-        if (ready && !closing) publish({ type: 'resultChanged', machineId, rendererId, sceneId });
+        if (ready && !isClosing()) publish({ type: 'resultChanged', machineId, rendererId, sceneId });
       }
-      if (paths.includes('index.json') && !closing) publish({ type: 'indexChanged' });
+      if (paths.includes('index.json') && !isClosing()) publish({ type: 'indexChanged' });
     });
   };
   const stopWatching = () => {
@@ -164,7 +166,7 @@ export async function startServer(options: {
       stopWatching();
     });
   }
-  const server = createServer(async (req, res) => {
+  const respond = async (req: IncomingMessage, res: ServerResponse) => {
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
@@ -254,7 +256,8 @@ export async function startServer(options: {
       if (!res.headersSent) res.writeHead(500);
       res.end('Server error');
     }
-  });
+  };
+  const server = createServer((req, res) => void respond(req, res));
   try {
     let port = options.port ?? 4400;
     while (true) {

@@ -1,5 +1,5 @@
 // oxlint-disable typescript/no-explicit-any -- Protocol mocks intentionally model browser objects.
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { createReporter } from './index.js';
 import { attachWebGPU } from './gpu.js';
 it('reporter safely becomes a no-op outside harness', () => {
@@ -27,7 +27,6 @@ it('WebGPU helper does not allocate queries when timestamp-query is unavailable'
   timing.dispose();
 });
 
-import { afterEach, vi } from 'vitest';
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();

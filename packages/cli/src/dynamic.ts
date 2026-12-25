@@ -78,6 +78,7 @@ async function captureSequence(
     await page.close();
   }
   const measured = sequence.frames - sequence.warmup;
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- frames is filled by index from the page.
   if (frames.length !== measured || frames.some((frame) => !frame))
     throw new Error(
       `${scene.id} / ${renderer.id}: expected ${measured} frames, received ${frames.filter(Boolean).length}`,

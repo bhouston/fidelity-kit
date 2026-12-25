@@ -158,9 +158,12 @@ export async function runSuite(options: RunOptions): Promise<{ out: string; sess
       const probe = await browser.newPage();
       await probe.goto(server.url + '/harness');
       const gpu = await probe.evaluate(async () => {
-        const nav = navigator as Navigator & {
+        const nav = navigator as Omit<Navigator, 'gpu'> & {
           gpu?: {
-            requestAdapter: () => Promise<{ info?: unknown; features?: Set<string> } | null>;
+            requestAdapter: () => Promise<{
+              info?: { vendor?: string; architecture?: string; description?: string };
+              features?: Set<string>;
+            } | null>;
           };
         };
         // Headless Chrome on Linux/Vulkan can return null for the first adapter request while the GPU
@@ -170,7 +173,7 @@ export async function runSuite(options: RunOptions): Promise<{ out: string; sess
           await new Promise((done) => setTimeout(done, 100));
           adapter = await nav.gpu.requestAdapter();
         }
-        const info = adapter?.info as { vendor?: string; architecture?: string; description?: string } | undefined;
+        const info = adapter?.info;
         const gl = document.createElement('canvas').getContext('webgl2');
         const debug = gl?.getExtension('WEBGL_debug_renderer_info');
         return {

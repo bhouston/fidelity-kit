@@ -435,11 +435,7 @@ export const validateMessageToHarness: ValidateFunction<MessageToHarness> = Obje
   (value: unknown) => {
     const valid = validateHarnessSchema(value);
     validateMessageToHarness.errors = validateHarnessSchema.errors;
-    if (
-      valid &&
-      value.type === 'capture' &&
-      !((value as Extract<MessageToHarness, { type: 'capture' }>).payload.bytes instanceof ArrayBuffer)
-    ) {
+    if (valid && value.type === 'capture' && !(value.payload.bytes instanceof ArrayBuffer)) {
       validateMessageToHarness.errors = [
         {
           keyword: 'instanceof',

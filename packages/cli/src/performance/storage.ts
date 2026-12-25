@@ -266,6 +266,7 @@ export async function readReportIndex(root: string): Promise<ReportIndex> {
   try {
     const index = JSON.parse(await readFile(join(root, 'index.json'), 'utf8')) as ReportIndex;
     // Indexes written before machine folders cannot be updated incrementally; start a fresh index.
+    // oxlint-disable-next-line typescript/no-unnecessary-condition -- parsed from disk; older indexes have another version.
     if (index.schemaVersion === 2) return index;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
@@ -347,6 +348,7 @@ export async function buildReport(out: string, site: string): Promise<void> {
   const previous = await readReportIndex(destination);
   const index = await processResults(input);
   const current = new Set(index.results.map((item) => item.metrics));
+  // oxlint-disable-next-line typescript/no-unnecessary-condition -- parsed from disk and not validated.
   for (const old of previous.results ?? []) {
     if (current.has(old.metrics)) continue;
     const folder = join(destination, dirname(old.metrics));

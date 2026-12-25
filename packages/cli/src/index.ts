@@ -38,6 +38,7 @@ export async function runCli(argv = hideBin(process.argv)): Promise<void> {
       else {
         cli.showHelp('error');
         console.error();
+        // oxlint-disable-next-line typescript/no-unnecessary-condition -- yargs passes no error for validation failures.
         console.error(error ?? message);
       }
       process.exit(1);

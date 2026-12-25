@@ -1,6 +1,6 @@
 import { processRun } from '../schema/index.js';
-import { it, expect } from 'vitest';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { it, expect, vi } from 'vitest';
+import { mkdir, mkdtemp, rename, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startServer } from './server.js';
@@ -34,8 +34,6 @@ it('serves isolation headers, index and live reader assets', async () => {
   }
 });
 
-import { mkdir, rename } from 'node:fs/promises';
-import { vi } from 'vitest';
 async function subscribe(url: string) {
   const controller = new AbortController();
   const response = await fetch(`${url}/events`, { signal: controller.signal });

@@ -34,7 +34,10 @@ export function LivePage() {
     const origin = new URL(active.url).origin;
     const receive = (event: MessageEvent) => {
       if (event.origin !== origin || event.source !== frame.current?.contentWindow) return;
-      const message = event.data as { protocol?: string; token?: string; kind?: string; data: unknown };
+      const message = event.data as
+        | { protocol?: string; token?: string; kind?: string; data: unknown }
+        | null
+        | undefined;
       if (message?.protocol !== 'fidelity-kit-host-v1' || message.token !== active.token) return;
       if (message.kind === 'setup') {
         setSetup(message.data as SetupMetric);

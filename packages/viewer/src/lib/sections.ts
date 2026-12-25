@@ -8,11 +8,11 @@ type SectionRegistry = Partial<Pick<RenderingRegistry, 'dynamic' | 'performance'
 /** Explicit section options take precedence over legacy results and configuration. */
 export function resolveSections(registry: SectionRegistry | null, hasTemporal: boolean, hasPerformance = false) {
   return {
-    static: registry?.staticFidelity !== undefined ? registry.staticFidelity : registry?.temporalFidelity === undefined,
+    static: registry?.staticFidelity ?? registry?.temporalFidelity === undefined,
     temporal:
       registry?.temporalFidelity !== undefined
         ? registry.temporalFidelity !== false
-        : Boolean(registry?.dynamic || hasTemporal),
+        : Boolean(registry?.dynamic ?? hasTemporal),
     performance: Boolean(
       Object.values(registry?.performance ?? {}).some((collection) => collection.entries.length) || hasPerformance,
     ),
