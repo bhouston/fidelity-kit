@@ -21,3 +21,7 @@ allowBuilds:
   esbuild: true
   puppeteer: false
   sharp: true
+
+minimumReleaseAgeExclude:
+  - humanize-units@2.1.1
+  - yargs-file-commands@2.1.2

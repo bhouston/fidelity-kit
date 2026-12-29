@@ -106,14 +106,14 @@
     "@sinclair/typebox": "^0.34.41",
     "ajv": "^8.20.0",
     "chokidar": "^5.0.0",
-    "humanize-units": "^2.0.4",
+    "humanize-units": "^2.1.1",
     "p-limit": "^7.3.3",
     "puppeteer": "^25.16.0",
     "react": "^19.2.5",
     "sharp": "^0.35.4",
     "ulid": "^3.0.2",
     "yargs": "^18.0.0",
-    "yargs-file-commands": "^2.1.0",
+    "yargs-file-commands": "^2.1.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {

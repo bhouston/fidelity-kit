@@ -256,8 +256,8 @@ importers:
         specifier: ^5.0.0
         version: 5.0.0
       humanize-units:
-        specifier: ^2.0.4
-        version: 2.0.4
+        specifier: ^2.1.1
+        version: 2.1.1
       p-limit:
         specifier: ^7.3.3
         version: 7.3.3
@@ -277,8 +277,8 @@ importers:
         specifier: ^18.0.0
         version: 18.2.0
       yargs-file-commands:
-        specifier: ^2.1.0
-        version: 2.1.0(yargs@18.2.0)
+        specifier: ^2.1.2
+        version: 2.1.2(yargs@18.2.0)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -354,8 +354,8 @@ importers:
         specifier: workspace:*
         version: link:../cli
       humanize-units:
-        specifier: ^2.0.4
-        version: 2.0.4
+        specifier: ^2.1.1
+        version: 2.1.1
       lucide-react:
         specifier: ^0.577.0
         version: 0.577.0(react@19.3.1)
@@ -5553,9 +5553,9 @@ packages:
     resolution: {integrity: sha512-eKCa6bwnJhvxj14kZk5NCPc6Hb6BdsU9DZcOnmQKSnO1VKrfV0zCvtttPZUsBvjmNDn8rpcJfpwSYnHBjc95MQ==}
     engines: {node: '>=18.18.0'}
 
-  humanize-units@2.0.4:
-    resolution: {integrity: sha512-QLc2sc/IC8HSrum31dyoGlsnaZpyIWlqCb7KVutIkoHeR2IFQTVUlouA6YJ7C5qD/gKMtAp99yhg8eFXtYPROA==}
-    engines: {node: '>=18'}
+  humanize-units@2.1.1:
+    resolution: {integrity: sha512-+VyCHUHq+BR3qFgt1An4J6PhlZiyJaSnWiF1teLZ7l4Mj6KlhPVwzD08NZ8/8GcoKK0p3Q+Eotsr5rAsos307Q==}
+    engines: {node: '>=22'}
 
   husky@9.1.7:
     resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
@@ -8766,9 +8766,9 @@ packages:
     engines: {node: '>= 14.6'}
     hasBin: true
 
-  yargs-file-commands@2.1.0:
-    resolution: {integrity: sha512-4ips0PL6c2epNK/dF6H+YNDtbdursTpG84ovw73xJFaeaiJgOwFN7awC8WuPcvqo8MCDAy9ztSub61C2tnaUYA==}
-    engines: {node: '>=22.0.0'}
+  yargs-file-commands@2.1.2:
+    resolution: {integrity: sha512-qEur7XeUt2F0UAuKsEaLu4WFx2h+EiCT8XJjNnpbK4MzhbSjO1JN8RRQItGK2MZnmKxVbY2mDs9EvD3LfzL7Sg==}
+    engines: {node: '>=22'}
     peerDependencies:
       yargs: ^18.0.0
 
@@ -15174,7 +15174,7 @@ snapshots:
 
   human-signals@8.0.1: {}
 
-  humanize-units@2.0.4: {}
+  humanize-units@2.1.1: {}
 
   husky@9.1.7: {}
 
@@ -18674,7 +18674,7 @@ snapshots:
 
   yaml@2.9.1: {}
 
-  yargs-file-commands@2.1.0(yargs@18.2.0):
+  yargs-file-commands@2.1.2(yargs@18.2.0):
     dependencies:
       yargs: 18.2.0
 
